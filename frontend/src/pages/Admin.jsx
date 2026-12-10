@@ -11,6 +11,7 @@ import { prepareGalleryImage } from '../lib/galleryUpload.js'
 
 const emptyFilter = { text: '', status: '', page: 0 }
 const contentPageSize = 10
+const ADMIN_PROMOTION_TARGET_ID = '8dc35ed2-e249-4e0b-91a6-6bfb515353f5'
 
 const TABS = [
   { id: 'resumen', label: 'Resumen' },
@@ -44,6 +45,9 @@ export default function Admin() {
   const [roleFilter, setRoleFilter] = useState('todos')
   const [userSearch, setUserSearch] = useState('')
   const [userPage, setUserPage] = useState(1)
+  const [promotingUser, setPromotingUser] = useState(false)
+  const [promotionMessage, setPromotionMessage] = useState('')
+  const [promotionError, setPromotionError] = useState('')
   const usersPerPage = 10
 
   // Noticias
@@ -242,6 +246,41 @@ export default function Admin() {
     (userPage - 1) * usersPerPage,
     userPage * usersPerPage,
   )
+
+  const promoteTargetToAdmin = async (user) => {
+    setPromotionMessage('')
+    setPromotionError('')
+
+    if (profile?.role !== 'administrador') {
+      setPromotionError('La sesión actual no tiene permisos de administrador.')
+      return
+    }
+    if (user.id !== ADMIN_PROMOTION_TARGET_ID || user.role === 'administrador') {
+      setPromotionError('La cuenta seleccionada no coincide con el usuario autorizado para esta acción.')
+      return
+    }
+    if (!window.confirm(`¿Asignar el rol de administrador a ${user.full_name || 'esta cuenta'}? Se aplicará únicamente al UUID ${ADMIN_PROMOTION_TARGET_ID}.`)) {
+      return
+    }
+
+    setPromotingUser(true)
+    try {
+      const { error } = await supabase.rpc('admin_set_user_role', {
+        target_user_id: ADMIN_PROMOTION_TARGET_ID,
+        new_role: 'administrador',
+      })
+      if (error) throw error
+
+      setUsers((current) => current.map((item) =>
+        item.id === ADMIN_PROMOTION_TARGET_ID ? { ...item, role: 'administrador' } : item,
+      ))
+      setPromotionMessage(`Se asignó el rol de administrador a ${user.full_name || 'la cuenta seleccionada'}.`)
+    } catch {
+      setPromotionError('No se pudo asignar el rol. La base de datos rechazó la solicitud o la sesión ya no es válida.')
+    } finally {
+      setPromotingUser(false)
+    }
+  }
 
   useEffect(() => {
     setUserPage(1)
@@ -734,6 +773,8 @@ export default function Admin() {
 
               {usersLoading && <p>Cargando usuarios...</p>}
               {usersError && <p role="alert">{usersError}</p>}
+              {promotionMessage && <p role="status">{promotionMessage}</p>}
+              {promotionError && <p role="alert">{promotionError}</p>}
 
               {!usersLoading && !usersError && filteredUsers.length === 0 && (
                 <p>No hay usuarios para mostrar con los filtros seleccionados.</p>
@@ -757,6 +798,7 @@ export default function Admin() {
                           <th style={{ textAlign: 'left', padding: '0.75rem', borderBottom: '1px solid #e5e5e5' }}>
                             Sección
                           </th>
+                          <th style={{ textAlign: 'left', padding: '0.75rem', borderBottom: '1px solid #e5e5e5' }}>Acciones</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -773,6 +815,18 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '0.75rem', borderBottom: '1px solid #f0f0f0' }}>
                               {user.role === 'estudiante' ? user.section || '-' : '-'}
+                            </td>
+                            <td style={{ padding: '0.75rem', borderBottom: '1px solid #f0f0f0' }}>
+                              {user.id === ADMIN_PROMOTION_TARGET_ID && user.role !== 'administrador' && (
+                                <button
+                                  className="btn btn--primary"
+                                  type="button"
+                                  disabled={promotingUser || profile?.role !== 'administrador'}
+                                  onClick={() => promoteTargetToAdmin(user)}
+                                >
+                                  {promotingUser ? 'Asignando…' : 'Asignar administrador'}
+                                </button>
+                              )}
                             </td>
                           </tr>
                         ))}
