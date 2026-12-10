@@ -16,16 +16,28 @@ export default function ResetPassword() {
   useEffect(() => {
     let active = true
 
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!active) return
+      if (event === 'PASSWORD_RECOVERY' && newSession) {
+        setHasValidSession(true)
+        setError('')
+        setCheckingSession(false)
+      }
+    })
+
     async function checkSession() {
       try {
         const { data, error: sessionError } = await supabase.auth.getSession()
 
         if (!active) return
 
-        if (sessionError || !data.session) {
+        const recoveryError = new URLSearchParams(window.location.hash.slice(1)).get('error_code')
+        if (recoveryError || sessionError || !data.session) {
           setHasValidSession(false)
           setError(
-            'El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo.',
+            recoveryError === 'otp_expired'
+              ? 'El enlace de recuperación expiró. Solicita uno nuevo y ábrelo dentro del plazo indicado.'
+              : 'El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo.',
           )
         } else {
           setHasValidSession(true)
@@ -44,16 +56,6 @@ export default function ResetPassword() {
     }
 
     checkSession()
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        if (!active) return
-        if (newSession) {
-          setHasValidSession(true)
-          setError('')
-        }
-      },
-    )
 
     return () => {
       active = false
