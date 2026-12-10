@@ -25,6 +25,11 @@ export default function ForgotPassword() {
       )
 
       if (resetError) {
+        console.error('Supabase password recovery failed', {
+          code: resetError.code,
+          status: resetError.status,
+          name: resetError.name,
+        })
         setError('No se pudo enviar el enlace de recuperación. Inténtalo nuevamente.')
         return
       }
