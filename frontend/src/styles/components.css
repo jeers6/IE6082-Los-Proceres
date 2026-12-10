@@ -1,0 +1,176 @@
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), background 0.25s, color 0.25s, border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn--primary {
+  background: var(--color-sun);
+  color: var(--color-ink);
+  box-shadow: 0 6px 18px rgba(244, 166, 42, 0.35);
+}
+
+.btn--primary:hover {
+  background: var(--color-sun-dark);
+}
+
+.btn--ghost {
+  border-color: var(--color-deep);
+  color: var(--color-deep);
+  background: transparent;
+}
+
+.btn--ghost:hover {
+  background: var(--color-deep);
+  color: #fff;
+}
+
+.btn--light {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.btn--light:hover {
+  background: #fff;
+  color: var(--color-deep);
+}
+
+/* ---------- Secciones ---------- */
+.section {
+  padding: 4.5rem 0;
+}
+
+.section--sand {
+  background: var(--color-sand);
+}
+
+.section--deep {
+  background: var(--color-deep);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.section--deep h2,
+.section--deep h3 {
+  color: #fff;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-coral);
+}
+
+.eyebrow--light {
+  color: var(--color-sun);
+}
+
+.section-header {
+  max-width: 62ch;
+  margin-bottom: 2.5rem;
+}
+
+.section-header--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-header__title {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+
+.section-header__desc {
+  font-size: 1.05rem;
+  color: var(--color-muted);
+}
+
+.section--deep .section-header__desc {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Cabecera de páginas internas ---------- */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0 4rem;
+  background: linear-gradient(135deg, var(--color-deep) 0%, var(--color-deep-2) 100%);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.page-hero::before,
+.page-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.page-hero::before {
+  width: 360px;
+  height: 360px;
+  right: -90px;
+  top: -140px;
+  background: radial-gradient(circle, rgba(244, 166, 42, 0.45), transparent 70%);
+}
+
+.page-hero::after {
+  width: 220px;
+  height: 220px;
+  left: -60px;
+  bottom: -110px;
+  background: radial-gradient(circle, rgba(226, 87, 59, 0.35), transparent 70%);
+}
+
+.page-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+}
+
+.page-hero__title {
+  font-size: clamp(2.1rem, 5vw, 3.3rem);
+  color: #fff;
+}
+
+.page-hero__desc {
+  max-width: 58ch;
+  font-size: 1.1rem;
+}
+
+/* ---------- Animación de aparición ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease) var(--reveal-delay, 0ms),
+    transform 0.7s var(--ease) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

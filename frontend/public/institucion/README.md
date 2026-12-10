@@ -1,0 +1,1 @@
+Añade `escudo.webp` y `fachada.webp` en esta carpeta al recibir los archivos autorizados. Registra su procedencia y condiciones de uso en docs/fuentes-imagenes.md. Activa VITE_ESCUDO_INSTITUCIONAL=true o VITE_FACHADA_INSTITUCIONAL=true y recompila.
